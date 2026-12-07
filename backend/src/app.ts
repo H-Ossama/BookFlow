@@ -83,7 +83,7 @@ app.use(passport.initialize());
 const swaggerOptions = {
   swaggerDefinition: {
     openapi: '3.0.0',
-    info: { title: 'BookingHub API', version: '1.0.0', description: 'Multi-tenant booking platform API' },
+    info: { title: 'BookFlow API', version: '1.0.0', description: 'Multi-tenant booking platform API' },
     servers: [{ url: '/api/v1' }],
     components: {
       securitySchemes: {

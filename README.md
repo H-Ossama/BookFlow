@@ -1,4 +1,4 @@
-# BookingHub - Multi-Tenant SaaS Booking Platform
+# BookFlow - Multi-Tenant SaaS Booking Platform
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg?style=flat-square)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -10,7 +10,7 @@
 
 ## 📖 Overview
 
-BookingHub is a multi-tenant Software as a Service (SaaS) platform built to handle complex booking workflows. It enables businesses (tenants) to manage their services, employees, and appointments in isolation, while sharing the same underlying infrastructure. Designed with clean architecture principles, it features robust Role-Based Access Control (RBAC), real-time notifications, subscription management, and analytics.
+BookFlow is a multi-tenant Software as a Service (SaaS) platform built to handle complex booking workflows. It enables businesses (tenants) to manage their services, employees, and appointments in isolation, while sharing the same underlying infrastructure. Designed with clean architecture principles, it features robust Role-Based Access Control (RBAC), real-time notifications, subscription management, and analytics.
 
 ## 🏗 Architecture
 
@@ -37,7 +37,7 @@ graph TD
 
 ## 👥 Roles & Permissions
 
-BookingHub implements a granular Role-Based Access Control (RBAC) system:
+BookFlow implements a granular Role-Based Access Control (RBAC) system:
 
 - **Super Admin**: Manages the entire platform, tenants, subscription plans, and global analytics.
 - **Company Admin**: Manages their specific business tenant, settings, employees, services, and views business-specific analytics.
@@ -81,8 +81,8 @@ BookingHub implements a granular Role-Based Access Control (RBAC) system:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/bookinghub.git
-   cd bookinghub
+   git clone https://github.com/yourusername/bookflow.git
+   cd bookflow
    ```
 
 2. **Environment Variables**
@@ -122,7 +122,7 @@ See `.env.example` for a complete list of required environment variables. Key va
 ## 📂 Project Structure
 
 ```
-bookinghub/
+bookflow/
 ├── backend/
 │   ├── src/
 │   │   ├── config/       # App configurations (DB, Redis, etc.)

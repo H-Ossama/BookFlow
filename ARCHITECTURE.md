@@ -1,7 +1,7 @@
-# BookingHub Architecture Document
+# BookFlow Architecture Document
 
 ## System Overview
-BookingHub is a multi-tenant SaaS booking platform designed to provide a robust, isolated, and scalable scheduling solution for various service-oriented businesses (tenants). The system ensures that each company gets isolated data within a shared database infrastructure.
+BookFlow is a multi-tenant SaaS booking platform designed to provide a robust, isolated, and scalable scheduling solution for various service-oriented businesses (tenants). The system ensures that each company gets isolated data within a shared database infrastructure.
 
 **Request Flow:**
 `Client` → `Nginx (Reverse Proxy)` → `Express API` → `Service Layer` → `Repository Layer` → `PostgreSQL / Redis`
@@ -14,7 +14,7 @@ BookingHub is a multi-tenant SaaS booking platform designed to provide a robust,
 6. **PostgreSQL / Redis**: PostgreSQL serves as the primary relational database, while Redis is used for caching, session management, and rate limiting.
 
 ## Multi-Tenancy Strategy
-BookingHub employs a **Shared Database, Shared Schema** multi-tenancy model. 
+BookFlow employs a **Shared Database, Shared Schema** multi-tenancy model. 
 - **Tenant Isolation**: Achieved via a `companyId` foreign key present on almost every table (except global tables like `User` and `Company` itself).
 - **Query Scoping**: Every database query is strictly scoped by `companyId` to prevent cross-tenant data leakage.
 - **Middleware Context**: A custom middleware extracts the tenant context (usually from the subdomain, custom header, or user token) and injects it into the request object (`req.tenant`), making it implicitly available to downstream layers.
@@ -59,7 +59,7 @@ erDiagram
 ```
 
 ## Authentication & Authorization Flow
-BookingHub utilizes a combination of JWT-based authentication and Role-Based Access Control (RBAC).
+BookFlow utilizes a combination of JWT-based authentication and Role-Based Access Control (RBAC).
 
 ### JWT Access + Refresh Token Flow
 ```mermaid
@@ -109,7 +109,7 @@ flowchart TD
 ```
 
 ## Subscription & Billing
-BookingHub uses a tiered subscription model managed via Stripe.
+BookFlow uses a tiered subscription model managed via Stripe.
 - **Free Tier**: Limited bookings/month, 1 employee, basic features.
 - **Basic Tier**: Moderate bookings, up to 5 employees, standard support.
 - **Premium Tier**: Unlimited bookings, unlimited employees, advanced analytics, priority support.

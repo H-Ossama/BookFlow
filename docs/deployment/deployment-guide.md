@@ -1,6 +1,6 @@
-# BookingHub Deployment Guide
+# BookFlow Deployment Guide
 
-This document outlines the step-by-step process for deploying the BookingHub platform to production using modern cloud infrastructure.
+This document outlines the step-by-step process for deploying the BookFlow platform to production using modern cloud infrastructure.
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ Before beginning, ensure you have accounts with the following providers:
 ### Option A: Railway
 1. Connect your GitHub account to Railway.
 2. Create a "New Project" and select "Deploy from GitHub repo".
-3. Select the `BookingHub` repository. If it's a monorepo, specify the backend root directory.
+3. Select the `BookFlow` repository. If it's a monorepo, specify the backend root directory.
 4. Navigate to the **Variables** tab and add the necessary environment variables (see Section 5).
 5. Railway will automatically detect the Node.js environment. Ensure your `package.json` has a `"start": "node dist/server.js"` and `"build": "tsc"` script.
 6. Trigger a deployment. Railway will build and deploy your API.
@@ -48,7 +48,7 @@ Before beginning, ensure you have accounts with the following providers:
 
 1. Connect your GitHub account to [Vercel](https://vercel.com).
 2. Click "Add New..." -> "Project".
-3. Import the `BookingHub` repository.
+3. Import the `BookFlow` repository.
 4. If using a monorepo, set the "Root Directory" to your frontend folder (e.g., `client` or `frontend`).
 5. Vercel automatically detects Next.js or React (Vite/CRA).
 6. In the "Environment Variables" section, add `VITE_API_URL` or `NEXT_PUBLIC_API_URL` pointing to your deployed backend URL (e.g., `https://api.bookinghub.com/api/v1`).

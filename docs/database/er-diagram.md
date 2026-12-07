@@ -1,6 +1,6 @@
 # Database Entity Relationship Diagram
 
-This document outlines the core relational structure of the BookingHub platform.
+This document outlines the core relational structure of the BookFlow platform.
 
 ```mermaid
 erDiagram

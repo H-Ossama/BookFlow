@@ -522,7 +522,7 @@ function FooterDefault({ content }: SectionProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <p className="text-gray-400 text-sm mb-2">{content.description || 'Your trusted partner for exceptional service.'}</p>
         <p className="text-gray-600 text-xs">&copy; {new Date().getFullYear()} {content.copyright || 'All rights reserved.'}</p>
-        {content.showPoweredBy !== false && <p className="text-gray-700 text-xs mt-2">Powered by BookingHub</p>}
+        {content.showPoweredBy !== false && <p className="text-gray-700 text-xs mt-2">Powered by BookFlow</p>}
       </div>
     </footer>
   );

@@ -181,7 +181,7 @@ export function CustomerPortalFooter() {
           </div>
           <div className="mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-gray-500 text-xs">&copy; {new Date().getFullYear()} {company.name}. All rights reserved.</p>
-            <p className="text-gray-600 text-xs">Powered by BookingHub</p>
+            <p className="text-gray-600 text-xs">Powered by BookFlow</p>
           </div>
         </div>
       </footer>
@@ -291,7 +291,7 @@ export function CustomerPortalShell() {
           <a href={`https://${import.meta.env.VITE_ROOT_DOMAIN || 'bookinghub.com'}`}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-[#0a0c10] font-semibold hover:opacity-90 transition-all"
             style={{ backgroundColor: 'var(--primary, #c5a880)' }}>
-            Go to BookingHub
+            Go to BookFlow
           </a>
         </div>
       </div>

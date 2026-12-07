@@ -67,7 +67,7 @@ export function LoginPage() {
             <Sparkles className="h-6 w-6" />
           </div>
           <h2 className="text-3xl font-extrabold tracking-tight text-white font-serif">
-            BookingHub
+            BookFlow
           </h2>
           <p className="mt-2 text-sm text-gray-400">
             Sign in to manage your appointments

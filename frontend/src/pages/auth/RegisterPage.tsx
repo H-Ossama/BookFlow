@@ -125,7 +125,7 @@ export function RegisterPage() {
             <Sparkles className="h-6 w-6" />
           </div>
           <h2 className="text-3xl font-extrabold tracking-tight text-white font-serif">
-            Join BookingHub
+            Join BookFlow
           </h2>
           <p className="mt-2 text-sm text-gray-400">
             Create an account to book services or manage your business

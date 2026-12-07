@@ -1,4 +1,4 @@
-name: BookingHub CI Pipeline
+name: BookFlow CI
 
 on:
   push:
