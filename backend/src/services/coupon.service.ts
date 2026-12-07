@@ -27,6 +27,14 @@ export class CouponService {
     }
     const coupon = await CouponRepository.findById(id);
     if (!coupon || coupon.companyId !== companyId) throw new NotFoundError('Coupon not found');
-    return CouponRepository.update(id, data);
+
+    const cleanData: Record<string, any> = {};
+    if (data.code !== undefined) cleanData.code = data.code;
+    if (data.discountPercent !== undefined) cleanData.discountPercent = data.discountPercent;
+    if (data.maxUses !== undefined) cleanData.maxUses = data.maxUses;
+    if (data.expiresAt !== undefined) cleanData.expiresAt = data.expiresAt ? new Date(data.expiresAt) : null;
+    if (data.isActive !== undefined) cleanData.isActive = data.isActive;
+
+    return CouponRepository.update(id, cleanData);
   }
 }
