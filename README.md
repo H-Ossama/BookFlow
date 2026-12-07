@@ -56,18 +56,157 @@ BookFlow implements a granular Role-Based Access Control (RBAC) system:
 - **Marketing & Retention**: Reviews & Ratings, Coupons/Promo Codes.
 - **Reporting**: Export data via CSV, Excel, or PDF.
 
-## 🛣 API Endpoints Overview
+## 🛣 API Endpoints
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/api/v1/auth/register` | Register a new user/company | No |
-| POST | `/api/v1/auth/login` | Authenticate user | No |
-| GET | `/api/v1/tenants` | List companies (public info) | No |
-| POST | `/api/v1/bookings` | Create an appointment | Yes |
-| GET | `/api/v1/services` | List available services | No |
-| POST | `/api/v1/admin/plans` | Create a subscription plan | Super Admin |
+All endpoints are prefixed with `/api/v1`. **Auth** is one of: `Public`, `Authenticated` (any valid JWT), `Company Admin / Super Admin`, or `Super Admin`.
 
-*(Comprehensive API documentation available via Swagger at `/api/docs` when running locally)*
+### Auth
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| POST | `/auth/register` | Public | Register a customer or company admin (and company) |
+| POST | `/auth/login` | Public | Authenticate and return access/refresh tokens |
+| POST | `/auth/refresh-token` | Public | Refresh an access token using a refresh token |
+| POST | `/auth/logout` | Authenticated | Revoke the refresh token and log out |
+| GET | `/auth/me` | Authenticated | Get the current user profile |
+| PATCH | `/auth/me` | Authenticated | Update the current user profile |
+| PATCH | `/auth/me/password` | Authenticated | Change the current user's password |
+| GET | `/auth/google` | Public | Start the Google OAuth login flow |
+| GET | `/auth/google/callback` | Public | Handle the Google OAuth callback |
+| POST | `/auth/forgot-password` | Public | Request a password reset email |
+| POST | `/auth/reset-password` | Public | Reset a password using a token |
+| GET | `/auth/verify-email` | Public | Verify an email address using a token |
+
+### Companies & Roles
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/company` | Public | List companies (public info) |
+| GET | `/company/slug/:slug` | Public | Get a company by slug |
+| GET | `/company/:id` | Public | Get a company by ID |
+| PATCH | `/company/:id` | Authenticated | Update a company |
+| DELETE | `/company/:id` | Super Admin | Delete a company |
+| GET | `/company/roles` | Company Admin / Super Admin | List company roles |
+| GET | `/company/roles/:id` | Company Admin / Super Admin | Get a company role |
+| POST | `/company/roles` | Company Admin / Super Admin | Create a company role |
+| PATCH | `/company/roles/:id` | Company Admin / Super Admin | Update a company role |
+| DELETE | `/company/roles/:id` | Company Admin / Super Admin | Delete a company role |
+
+### Services
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/service` | Public | List services |
+| GET | `/service/:id` | Public | Get a service |
+| POST | `/service` | Company Admin / Super Admin | Create a service |
+| PATCH | `/service/:id` | Company Admin / Super Admin | Update a service |
+| DELETE | `/service/:id` | Company Admin / Super Admin | Delete a service |
+
+### Employees
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/employee` | Public | List employees |
+| GET | `/employee/:id` | Public | Get an employee |
+| POST | `/employee` | Company Admin / Super Admin | Create an employee |
+| PATCH | `/employee/:id` | Company Admin / Super Admin | Update an employee |
+| DELETE | `/employee/:id` | Company Admin / Super Admin | Delete an employee |
+| GET | `/employee/:employeeId/working-hours` | Authenticated | Get an employee's working hours |
+| PUT | `/employee/:employeeId/working-hours` | Company Admin / Super Admin | Set an employee's working hours |
+| POST | `/employee/:employeeId/vacations` | Company Admin / Super Admin | Add a vacation day |
+| DELETE | `/employee/:employeeId/vacations/:vacationId` | Company Admin / Super Admin | Remove a vacation day |
+
+### Bookings & Availability
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/booking` | Authenticated | List bookings (tenant/customer scoped) |
+| GET | `/booking/:id` | Authenticated | Get a booking by ID |
+| POST | `/booking` | Authenticated | Create a booking (customers book as themselves) |
+| PATCH | `/booking/:id/status` | Authenticated | Update a booking status |
+| PATCH | `/booking/:id/reschedule` | Company Admin / Super Admin | Reschedule a booking |
+| DELETE | `/booking/:id` | Company Admin / Super Admin | Delete a booking |
+| GET | `/availability` | Public | Get available time slots for an employee |
+
+### Customers & Reviews
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/customer` | Public | List customers |
+| GET | `/review` | Public | List reviews |
+| POST | `/review` | Authenticated | Create a review |
+
+### Coupons
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/coupon` | Authenticated | List coupons |
+| POST | `/coupon` | Company Admin / Super Admin | Create a coupon |
+| PATCH | `/coupon/:id` | Company Admin / Super Admin | Update a coupon |
+
+### Analytics, Notifications & Subscriptions
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/analytics/dashboard` | Authenticated | Get company dashboard analytics |
+| GET | `/notification` | Authenticated | List notifications |
+| GET | `/notification/unread-count` | Authenticated | Get the unread notification count |
+| PATCH | `/notification/read-all` | Authenticated | Mark all notifications as read |
+| PATCH | `/notification/:id/read` | Authenticated | Mark a notification as read |
+| GET | `/subscription/plans` | Public | List subscription plans |
+| GET | `/subscription/current` | Authenticated | Get the current company subscription |
+| PATCH | `/subscription/change` | Authenticated | Change the subscription plan |
+
+### Admin
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/admin/dashboard` | Super Admin | Get the platform dashboard |
+| GET | `/admin/companies` | Super Admin | List all companies |
+| GET | `/admin/platform-stats` | Super Admin | Get platform statistics |
+| GET | `/admin/companies/:id` | Super Admin | Get company details |
+| PATCH | `/admin/companies/:id` | Super Admin | Update a company |
+| DELETE | `/admin/companies/:id` | Super Admin | Delete a company |
+| GET | `/admin/companies/:id/revenue` | Super Admin | Get company revenue |
+| GET | `/admin/plans` | Super Admin | List plans |
+| POST | `/admin/plans` | Super Admin | Create a plan |
+| PATCH | `/admin/plans/:id` | Super Admin | Update a plan |
+| DELETE | `/admin/plans/:id` | Super Admin | Delete a plan |
+| GET | `/admin/coupons` | Super Admin | List platform coupons |
+| POST | `/admin/coupons` | Super Admin | Create a platform coupon |
+| PATCH | `/admin/coupons/:id` | Super Admin | Update a platform coupon |
+| DELETE | `/admin/coupons/:id` | Super Admin | Delete a platform coupon |
+| GET | `/admin/features` | Super Admin | List platform features |
+| POST | `/admin/features` | Super Admin | Create a platform feature |
+| PATCH | `/admin/features/:id` | Super Admin | Update a platform feature |
+| DELETE | `/admin/features/:id` | Super Admin | Delete a platform feature |
+
+### Reports
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/report/bookings/csv` | Authenticated | Export bookings as CSV |
+| GET | `/report/bookings/excel` | Authenticated | Export bookings as Excel |
+| GET | `/report/bookings/pdf` | Authenticated | Export bookings as PDF |
+| GET | `/report/revenue/csv` | Authenticated | Export revenue as CSV |
+| GET | `/report/revenue/pdf` | Authenticated | Export revenue as PDF |
+| GET | `/report/customers/csv` | Authenticated | Export customers as CSV |
+
+### Website Builder
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/website/full/:companyId` | Public | Get the full website for a company |
+| GET | `/website` | Authenticated | List website sections |
+| GET | `/website/theme` | Authenticated | Get the website theme |
+| GET | `/website/:id` | Authenticated | Get a website section |
+| POST | `/website` | Authenticated | Create a website section |
+| PATCH | `/website/reorder` | Authenticated | Reorder website sections |
+| PATCH | `/website/theme` | Authenticated | Update the website theme |
+| PATCH | `/website/:id` | Authenticated | Update a website section |
+| DELETE | `/website/:id` | Authenticated | Delete a website section |
+
+*(Comprehensive API documentation is available via Swagger at `/api-docs` when running locally)*
 
 ## 🚀 Getting Started
 
