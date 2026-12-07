@@ -37,10 +37,21 @@ export class WebsiteService {
     return created;
   }
 
-  static async getSection(id: string) {
-    const section = await WebsiteRepository.getSection(id);
+  private static assertSectionAccess(
+    section: { companyId: string } | null,
+    companyId: string | undefined,
+    isSuperAdmin: boolean,
+  ) {
     if (!section) throw new NotFoundError('Section not found');
+    if (!isSuperAdmin && section.companyId !== companyId) {
+      throw new NotFoundError('Section not found');
+    }
     return section;
+  }
+
+  static async getSection(id: string, companyId?: string, isSuperAdmin = false) {
+    const section = await WebsiteRepository.getSection(id);
+    return WebsiteService.assertSectionAccess(section, companyId, isSuperAdmin);
   }
 
   static async createSection(companyId: string, data: {
@@ -61,17 +72,31 @@ export class WebsiteService {
     content?: any;
     sortOrder?: number;
     isVisible?: boolean;
-  }) {
-    await WebsiteService.getSection(id);
-    return WebsiteRepository.updateSection(id, data);
+  }, companyId?: string, isSuperAdmin = false) {
+    await WebsiteService.getSection(id, companyId, isSuperAdmin);
+    const cleanData: Record<string, any> = {};
+    if (data.layoutVariant !== undefined) cleanData.layoutVariant = data.layoutVariant;
+    if (data.content !== undefined) cleanData.content = data.content;
+    if (data.sortOrder !== undefined) cleanData.sortOrder = data.sortOrder;
+    if (data.isVisible !== undefined) cleanData.isVisible = data.isVisible;
+    return WebsiteRepository.updateSection(id, cleanData);
   }
 
-  static async deleteSection(id: string) {
-    await WebsiteService.getSection(id);
+  static async deleteSection(id: string, companyId?: string, isSuperAdmin = false) {
+    await WebsiteService.getSection(id, companyId, isSuperAdmin);
     return WebsiteRepository.deleteSection(id);
   }
 
-  static async reorderSections(updates: { id: string; sortOrder: number }[]) {
+  static async reorderSections(
+    updates: { id: string; sortOrder: number }[],
+    companyId?: string,
+    isSuperAdmin = false,
+  ) {
+    if (!isSuperAdmin) {
+      for (const update of updates) {
+        await WebsiteService.getSection(update.id, companyId, isSuperAdmin);
+      }
+    }
     return WebsiteRepository.reorderSections(updates);
   }
 
@@ -83,7 +108,15 @@ export class WebsiteService {
   }
 
   static async updateTheme(companyId: string, data: any) {
-    return WebsiteRepository.upsertTheme(companyId, data);
+    const allowed = [
+      'primaryColor', 'secondaryColor', 'accentColor', 'backgroundColor',
+      'textColor', 'fontFamily', 'borderRadius', 'buttonStyle', 'animationStyle',
+    ];
+    const cleanData: Record<string, any> = {};
+    for (const key of allowed) {
+      if (data[key] !== undefined) cleanData[key] = data[key];
+    }
+    return WebsiteRepository.upsertTheme(companyId, cleanData);
   }
 
   static async getFullWebsite(companyId: string) {

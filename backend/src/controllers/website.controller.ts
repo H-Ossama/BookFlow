@@ -1,8 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
 import { WebsiteService } from '../services/website.service';
+import { resolveTenantCompanyId } from '../utils/tenant';
 
-function getCompanyId(req: Request): string {
-  return req.user!.companyId || req.body.companyId || (req.query.companyId as string) || '';
+function getCompanyId(req: Request): string | undefined {
+  return resolveTenantCompanyId(req);
+}
+
+function isSuperAdmin(req: Request): boolean {
+  return req.user?.role === 'SUPER_ADMIN';
 }
 
 export class WebsiteController {
@@ -18,7 +23,7 @@ export class WebsiteController {
 
   static async getSection(req: Request, res: Response, next: NextFunction) {
     try {
-      const section = await WebsiteService.getSection(req.params.id);
+      const section = await WebsiteService.getSection(req.params.id, getCompanyId(req), isSuperAdmin(req));
       res.json({ status: 'success', data: { section } });
     } catch (error) { next(error); }
   }
@@ -34,14 +39,19 @@ export class WebsiteController {
 
   static async updateSection(req: Request, res: Response, next: NextFunction) {
     try {
-      const section = await WebsiteService.updateSection(req.params.id, req.body);
+      const section = await WebsiteService.updateSection(
+        req.params.id,
+        req.body,
+        getCompanyId(req),
+        isSuperAdmin(req),
+      );
       res.json({ status: 'success', data: { section } });
     } catch (error) { next(error); }
   }
 
   static async deleteSection(req: Request, res: Response, next: NextFunction) {
     try {
-      await WebsiteService.deleteSection(req.params.id);
+      await WebsiteService.deleteSection(req.params.id, getCompanyId(req), isSuperAdmin(req));
       res.json({ status: 'success', message: 'Section deleted' });
     } catch (error) { next(error); }
   }
@@ -52,7 +62,7 @@ export class WebsiteController {
       if (!updates || !Array.isArray(updates)) {
         return res.status(400).json({ status: 'error', message: 'updates array is required' });
       }
-      await WebsiteService.reorderSections(updates);
+      await WebsiteService.reorderSections(updates, getCompanyId(req), isSuperAdmin(req));
       res.json({ status: 'success', message: 'Sections reordered' });
     } catch (error) { next(error); }
   }
