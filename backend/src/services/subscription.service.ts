@@ -2,7 +2,7 @@ import { SubscriptionRepository } from '../repositories/subscription.repository'
 import { BookingRepository } from '../repositories/booking.repository';
 import { NotificationService, NotificationTypes } from './notification.service';
 import { prisma } from '../config/database';
-import { NotFoundError, BadRequestError } from '../utils/errors';
+import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/errors';
 import type { SubscriptionPlan } from '@prisma/client';
 
 export class SubscriptionService {
@@ -45,7 +45,11 @@ export class SubscriptionService {
     };
   }
 
-  static async changePlan(companyId: string, newPlan: SubscriptionPlan) {
+  static async changePlan(companyId: string, newPlan: SubscriptionPlan, requesterRole: string) {
+    if (requesterRole !== 'COMPANY_ADMIN' && requesterRole !== 'SUPER_ADMIN') {
+      throw new ForbiddenError('Only company admins can change the subscription plan');
+    }
+
     const dbPlan = await prisma.plan.findFirst({ where: { name: newPlan, isActive: true } });
     if (!dbPlan) throw new BadRequestError('Invalid or inactive plan');
 

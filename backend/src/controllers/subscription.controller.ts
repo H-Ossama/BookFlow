@@ -27,7 +27,7 @@ export class SubscriptionController {
     try {
       const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId required' });
-      const result = await SubscriptionService.changePlan(companyId, req.body.plan);
+      const result = await SubscriptionService.changePlan(companyId, req.body.plan, req.user!.role);
       res.json({ status: 'success', data: result });
     } catch (error) {
       next(error);
