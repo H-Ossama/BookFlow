@@ -20,6 +20,12 @@ export class ReviewService {
     const existing = await ReviewRepository.findByBooking(data.bookingId);
     if (existing) throw new ConflictError('Booking already reviewed');
 
-    return ReviewRepository.create({ ...data, customerId });
+    return ReviewRepository.create({
+      customerId,
+      bookingId: data.bookingId,
+      companyId: booking.companyId,
+      rating: data.rating,
+      comment: data.comment,
+    });
   }
 }
