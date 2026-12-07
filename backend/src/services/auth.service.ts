@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { AuthRepository } from '../repositories/auth.repository';
 import { authConfig } from '../config/auth';
 import { prisma } from '../config/database';
-import { redis } from '../config/redis';
+import { isRedisAvailable, setRedisKey, getRedisKey, deleteRedisKey } from '../config/redis';
 import {
   ConflictError,
   UnauthorizedError,
@@ -150,7 +150,7 @@ export class AuthService {
     const tokens = this.generateTokens(payload);
 
     // Save refresh token to Redis for revocation support (optional key-value storage)
-    await redis.setex(`refresh_token:${user.id}`, 7 * 24 * 60 * 60, tokens.refreshToken);
+    await setRedisKey(`refresh_token:${user.id}`, 7 * 24 * 60 * 60, tokens.refreshToken);
 
     const { passwordHash: _, ...userWithoutPassword } = user as any;
     return { user: userWithoutPassword, ...tokens };
@@ -161,10 +161,14 @@ export class AuthService {
     try {
       const decoded = jwt.verify(refreshToken, authConfig.jwtRefreshSecret) as { userId: string };
       
-      // Verify token exists in Redis
-      const storedToken = await redis.get(`refresh_token:${decoded.userId}`);
-      if (!storedToken || storedToken !== refreshToken) {
-        throw new UnauthorizedError('Invalid or expired refresh token');
+      // Verify token exists in Redis when revocation support is available
+      if (isRedisAvailable()) {
+        const storedToken = await getRedisKey(`refresh_token:${decoded.userId}`);
+        if (!storedToken || storedToken !== refreshToken) {
+          throw new UnauthorizedError('Invalid or expired refresh token');
+        }
+      } else {
+        console.warn('⚠️ Redis unavailable; skipping refresh-token revocation check');
       }
 
       const user = await AuthRepository.findById(decoded.userId);
@@ -176,7 +180,7 @@ export class AuthService {
       const tokens = this.generateTokens(payload);
       
       // Update refresh token in Redis
-      await redis.setex(`refresh_token:${user.id}`, 7 * 24 * 60 * 60, tokens.refreshToken);
+      await setRedisKey(`refresh_token:${user.id}`, 7 * 24 * 60 * 60, tokens.refreshToken);
 
       return tokens;
     } catch (error) {
@@ -186,7 +190,7 @@ export class AuthService {
 
   // Logout a user
   public static async logout(userId: string) {
-    await redis.del(`refresh_token:${userId}`);
+    await deleteRedisKey(`refresh_token:${userId}`);
     return { success: true };
   }
 
@@ -230,7 +234,7 @@ export class AuthService {
 
     const payload = await this.buildTokenPayload(user.id, user.role, user.companyId, (user as any).companyRoleId);
     const tokens = this.generateTokens(payload);
-    await redis.setex(`refresh_token:${user.id}`, 7 * 24 * 60 * 60, tokens.refreshToken);
+    await setRedisKey(`refresh_token:${user.id}`, 7 * 24 * 60 * 60, tokens.refreshToken);
 
     const { passwordHash: _, ...userWithoutPassword } = user as any;
     return { user: userWithoutPassword, ...tokens };
@@ -249,8 +253,11 @@ export class AuthService {
       expiresIn: '1h',
     });
 
-    // Store in Redis
-    await redis.setex(`reset_token:${resetToken}`, 3600, user.id);
+    // Store in Redis (when available)
+    const stored = await setRedisKey(`reset_token:${resetToken}`, 3600, user.id);
+    if (!stored) {
+      console.warn('⚠️ Redis unavailable; password-reset links are disabled until it is back');
+    }
 
     console.log(`[Password Reset Link]: http://localhost:3000/reset-password?token=${resetToken}`);
     return { message: 'If this email exists, a password reset link has been sent.' };
@@ -259,7 +266,7 @@ export class AuthService {
   // Reset password using token
   public static async resetPassword(token: string, newPasswordHash: string) {
     // 1. Verify token exists in Redis
-    const userId = await redis.get(`reset_token:${token}`);
+    const userId = await getRedisKey(`reset_token:${token}`);
     if (!userId) {
       throw new BadRequestError('Invalid or expired password reset token');
     }
@@ -271,7 +278,7 @@ export class AuthService {
     await AuthRepository.updatePassword(userId, hashed);
 
     // 4. Revoke token
-    await redis.del(`reset_token:${token}`);
+    await deleteRedisKey(`reset_token:${token}`);
 
     return { success: true };
   }

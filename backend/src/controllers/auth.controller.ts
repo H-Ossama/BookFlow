@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/auth.service';
 import { AuthRepository } from '../repositories/auth.repository';
-import { redis } from '../config/redis';
+import { setRedisKey } from '../config/redis';
 
 export class AuthController {
   // Register a new user
@@ -127,7 +127,7 @@ export class AuthController {
       });
 
       // Save refresh token to Redis
-      redis.setex(`refresh_token:${userProfile.id}`, 7 * 24 * 60 * 60, refreshToken).catch(() => {});
+      await setRedisKey(`refresh_token:${userProfile.id}`, 7 * 24 * 60 * 60, refreshToken);
 
       // Redirect back to frontend with access token in URL fragment (not query param)
       res.redirect(
