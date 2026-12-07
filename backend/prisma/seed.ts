@@ -1,9 +1,9 @@
 import { PrismaClient, BookingStatus, SubscriptionPlan } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
-const prisma = new PrismaClient();
+export const prisma = new PrismaClient();
 
-async function main() {
+export async function main() {
   const passwordHash = await bcrypt.hash('1324Admin@', 10);
   const today = new Date();
   const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -175,15 +175,23 @@ async function main() {
 
     // ── SERVICES ──
     for (const svc of companyData.services) {
-      const service = await prisma.service.upsert({
-        where: { id: `${company.slug}-${svc.name.toLowerCase().replace(/\s+/g, '-')}` },
-        update: {},
-        create: {
-          id: `${company.slug}-${svc.name.toLowerCase().replace(/\s+/g, '-')}`,
-          ...svc, description: `${svc.name} at ${companyData.name}`,
-          companyId: company.id,
-        },
+      const existingService = await prisma.service.findFirst({
+        where: { companyId: company.id, name: svc.name },
       });
+      const service = existingService
+        ? await prisma.service.update({
+            where: { id: existingService.id },
+            data: {
+              ...svc, description: `${svc.name} at ${companyData.name}`,
+              companyId: company.id,
+            },
+          })
+        : await prisma.service.create({
+            data: {
+              ...svc, description: `${svc.name} at ${companyData.name}`,
+              companyId: company.id,
+            },
+          });
       allServices.push(service);
     }
 
@@ -237,105 +245,70 @@ async function main() {
     }
 
     // ── SUBSCRIPTION ──
-    await prisma.subscription.upsert({
-      where: { id: `sub-${company.slug}` },
-      update: {},
-      create: {
-        id: `sub-${company.slug}`, companyId: company.id,
-        plan: companyData.plan, stripeSubscriptionId: null, status: 'active',
-        currentPeriodStart: today,
-        currentPeriodEnd: new Date(today.getFullYear(), today.getMonth() + 1, today.getDate()),
-      },
+    const subscriptionData = {
+      plan: companyData.plan,
+      stripeSubscriptionId: null,
+      status: 'active',
+      currentPeriodStart: today,
+      currentPeriodEnd: new Date(today.getFullYear(), today.getMonth() + 1, today.getDate()),
+    };
+    const existingSubscription = await prisma.subscription.findFirst({
+      where: { companyId: company.id },
     });
-
-    // ── COUPON ──
-    if (companyData.slug === 'luxe-salon-spa') {
-      await prisma.coupon.upsert({
-        where: { id: `coupon-welcome-${company.slug}` },
-        update: {},
-        create: {
-          id: `coupon-welcome-${company.slug}`, code: 'WELCOME20',
-          discountPercent: 20, maxUses: 50, currentUses: 5,
-          expiresAt: new Date(today.getFullYear() + 1, 11, 31),
-          isActive: true, companyId: company.id,
-        },
+    if (existingSubscription) {
+      await prisma.subscription.update({
+        where: { id: existingSubscription.id },
+        data: subscriptionData,
+      });
+    } else {
+      await prisma.subscription.create({
+        data: { ...subscriptionData, companyId: company.id },
       });
     }
-    await prisma.coupon.upsert({
-      where: { id: `coupon-first-${company.slug}` },
-      update: {},
-      create: {
-        id: `coupon-first-${company.slug}`, code: 'FIRST10',
-        discountPercent: 10, maxUses: 100, currentUses: 12,
-        expiresAt: new Date(today.getFullYear(), 11, 31),
-        isActive: true, companyId: company.id,
-      },
+
+    // ── COUPONS ──
+    const couponDefs: {
+      code: string;
+      description?: string;
+      discountPercent: number;
+      maxUses: number;
+      currentUses: number;
+      expiresAt: Date;
+      isActive: boolean;
+    }[] = [];
+    if (companyData.slug === 'luxe-salon-spa') {
+      couponDefs.push({
+        code: 'WELCOME20', discountPercent: 20, maxUses: 50, currentUses: 5,
+        expiresAt: new Date(today.getFullYear() + 1, 11, 31), isActive: true,
+      });
+    }
+    couponDefs.push({
+      code: 'FIRST10', discountPercent: 10, maxUses: 100, currentUses: 12,
+      expiresAt: new Date(today.getFullYear(), 11, 31), isActive: true,
     });
+
+    for (const couponDef of couponDefs) {
+      const existingCoupon = await prisma.coupon.findFirst({
+        where: { companyId: company.id, code: couponDef.code },
+      });
+      if (existingCoupon) {
+        await prisma.coupon.update({
+          where: { id: existingCoupon.id },
+          data: { ...couponDef, companyId: company.id },
+        });
+      } else {
+        await prisma.coupon.create({
+          data: { ...couponDef, companyId: company.id },
+        });
+      }
+    }
 
     console.log(`✓ ${company.name}: ${companyData.employees.length} employees, ${companyData.services.length} services`);
   }
 
   // ── BOOKINGS ──
   const customerIds = customerData.map((c) => customers[c.firstName.toLowerCase()].id);
-  const bookingId = (() => { let i = 0; return () => `seed-booking-${++i}`; })();
 
-  const bookingDefs = [
-    // Luxe Salon - completed/past bookings
-    { companySlug: 'luxe-salon-spa', empIdx: 0, svcIdx: 0, customerIdx: 0, date: yesterday, start: '10:00', end: '10:45', status: 'COMPLETED' as BookingStatus, note: 'Great haircut as always!' },
-    { companySlug: 'luxe-salon-spa', empIdx: 0, svcIdx: 4, customerIdx: 1, date: twoWeeksAgo, start: '14:00', end: '16:00', status: 'COMPLETED' as BookingStatus, note: 'Balayage touch-up' },
-    { companySlug: 'luxe-salon-spa', empIdx: 1, svcIdx: 2, customerIdx: 2, date: lastWeek, start: '11:00', end: '12:00', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'luxe-salon-spa', empIdx: 2, svcIdx: 1, customerIdx: 3, date: yesterday, start: '15:00', end: '15:30', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'luxe-salon-spa', empIdx: 4, svcIdx: 3, customerIdx: 0, date: lastWeek, start: '09:00', end: '09:50', status: 'COMPLETED' as BookingStatus },
-    // Luxe Salon - upcoming
-    { companySlug: 'luxe-salon-spa', empIdx: 3, svcIdx: 0, customerIdx: 4, date: tomorrow, start: '10:00', end: '10:45', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'luxe-salon-spa', empIdx: 5, svcIdx: 4, customerIdx: 5, date: tomorrow, start: '11:00', end: '13:00', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'luxe-salon-spa', empIdx: 0, svcIdx: 0, customerIdx: 6, date: nextWeek, start: '09:00', end: '09:45', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'luxe-salon-spa', empIdx: 2, svcIdx: 1, customerIdx: 7, date: nextWeek, start: '16:00', end: '16:30', status: 'PENDING' as BookingStatus },
-    { companySlug: 'luxe-salon-spa', empIdx: 1, svcIdx: 2, customerIdx: 8, date: nextMonth, start: '14:00', end: '15:00', status: 'PENDING' as BookingStatus },
-    // Luxe Salon - cancelled
-    { companySlug: 'luxe-salon-spa', empIdx: 3, svcIdx: 0, customerIdx: 9, date: tomorrow, start: '15:00', end: '15:45', status: 'CANCELLED' as BookingStatus },
-    // FitForge Gym
-    { companySlug: 'fitforge-gym', empIdx: 6, svcIdx: 5, customerIdx: 0, date: yesterday, start: '07:00', end: '08:00', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'fitforge-gym', empIdx: 8, svcIdx: 7, customerIdx: 1, date: twoWeeksAgo, start: '12:00', end: '12:45', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'fitforge-gym', empIdx: 7, svcIdx: 6, customerIdx: 2, date: lastWeek, start: '09:00', end: '10:00', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'fitforge-gym', empIdx: 6, svcIdx: 5, customerIdx: 3, date: tomorrow, start: '06:00', end: '07:00', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'fitforge-gym', empIdx: 9, svcIdx: 9, customerIdx: 4, date: tomorrow, start: '10:00', end: '10:50', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'fitforge-gym', empIdx: 10, svcIdx: 5, customerIdx: 5, date: nextWeek, start: '17:00', end: '18:00', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'fitforge-gym', empIdx: 8, svcIdx: 7, customerIdx: 6, date: nextMonth, start: '11:00', end: '11:45', status: 'PENDING' as BookingStatus },
-    // Paws & Claws
-    { companySlug: 'paws-and-claws', empIdx: 12, svcIdx: 10, customerIdx: 7, date: yesterday, start: '09:00', end: '10:30', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'paws-and-claws', empIdx: 11, svcIdx: 11, customerIdx: 0, date: lastWeek, start: '14:00', end: '14:30', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'paws-and-claws', empIdx: 13, svcIdx: 12, customerIdx: 1, date: yesterday, start: '11:00', end: '11:15', status: 'COMPLETED' as BookingStatus },
-    { companySlug: 'paws-and-claws', empIdx: 12, svcIdx: 10, customerIdx: 2, date: tomorrow, start: '10:00', end: '11:30', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'paws-and-claws', empIdx: 11, svcIdx: 14, customerIdx: 3, date: nextWeek, start: '15:00', end: '15:40', status: 'CONFIRMED' as BookingStatus },
-    { companySlug: 'paws-and-claws', empIdx: 15, svcIdx: 13, customerIdx: 8, date: nextMonth, start: '13:00', end: '13:45', status: 'PENDING' as BookingStatus },
-    { companySlug: 'paws-and-claws', empIdx: 14, svcIdx: 10, customerIdx: 9, date: tomorrow, start: '14:00', end: '15:00', status: 'CANCELLED' as BookingStatus },
-  ];
-
-  const createdBookingIds: string[] = [];
-
-  for (const b of bookingDefs) {
-    const companyInfo = companiesData.find((c) => c.slug === b.companySlug)!;
-    const company = await prisma.company.findUnique({ where: { slug: b.companySlug } });
-    if (!company) continue;
-
-    const companyServices = allServices.filter((s) => s.companyId === company.id);
-    const companyEmployees = allEmployees.filter((e) => e.companyId === company.id);
-
-    // Map local indices to global arrays
-    const globalEmpIdx = allEmployees.findIndex((e) => e.id === companyEmployees[b.empIdx - (b.empIdx >= 6 && b.companySlug === 'fitforge-gym' ? 6 : b.empIdx >= 0 && b.companySlug === 'luxe-salon-spa' ? 0 : 12)]?.id);
-
-    // Actually, the employee indices should be local to each company. Let me use a different approach.
-    // The employees are added in order. For luxe-salon-spa: indices 0-5, fitforge-gym: 6-11, paws-and-claws: 12-17
-    const companyEmployeeIndex = (() => {
-      if (b.companySlug === 'luxe-salon-spa') return b.empIdx;
-      if (b.companySlug === 'fitforge-gym') return b.empIdx;
-      if (b.companySlug === 'paws-and-claws') return b.empIdx;
-      return 0;
-    })();
-  }
-
-  // Better approach: rebuild booking defs with proper indices
   // Luxe employees: 0-5, FitForge: 6-11, Paws: 12-17
   // Luxe services: services[0-4], FitForge: services[5-9], Paws: services[10-14]
   // Customers: 0-9 (alex=0, sam=1, jordan=2, casey=3, riley=4, morgan=5, jamie=6, taylor=7, quinn=8, dakota=9)
@@ -373,21 +346,29 @@ async function main() {
     { e: 14, s: 10, c: 9, date: tomorrow, st: '14:00', et: '15:00', status: 'CANCELLED' as BookingStatus },
   ];
 
-  for (let i = 0; i < bookingList.length; i++) {
-    const b = bookingList[i];
-    const bk = await prisma.booking.upsert({
-      where: { id: `seed-booking-${i + 1}` },
-      update: {},
-      create: {
-        id: `seed-booking-${i + 1}`,
-        customerId: customerIds[b.c],
-        employeeId: allEmployees[b.e].id,
-        serviceId: allServices[b.s].id,
-        companyId: allEmployees[b.e].companyId,
-        date: b.date, startTime: b.st, endTime: b.et,
-        status: b.status, totalPrice: allServices[b.s].price,
+  const createdBookingIds: string[] = [];
+
+  for (const b of bookingList) {
+    const bookingData = {
+      customerId: customerIds[b.c],
+      employeeId: allEmployees[b.e].id,
+      serviceId: allServices[b.s].id,
+      companyId: allEmployees[b.e].companyId,
+      date: b.date, startTime: b.st, endTime: b.et,
+      status: b.status, totalPrice: allServices[b.s].price,
+    };
+    const existingBooking = await prisma.booking.findFirst({
+      where: {
+        customerId: bookingData.customerId,
+        employeeId: bookingData.employeeId,
+        serviceId: bookingData.serviceId,
+        date: bookingData.date,
+        startTime: bookingData.startTime,
       },
     });
+    const bk = existingBooking
+      ? await prisma.booking.update({ where: { id: existingBooking.id }, data: bookingData })
+      : await prisma.booking.create({ data: bookingData });
     createdBookingIds.push(bk.id);
   }
   console.log(`✓ BOOKINGS: ${bookingList.length} created across all companies`);
@@ -487,11 +468,13 @@ async function main() {
   console.log('  (All accounts use password: 1324Admin@)');
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (require.main === module) {
+  main()
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
