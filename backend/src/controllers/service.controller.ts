@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { ServiceService } from '../services/service.service';
+import { resolveTenantCompanyId } from '../utils/tenant';
 
 export class ServiceController {
   static async getAll(req: Request, res: Response, next: NextFunction) {
@@ -29,7 +30,7 @@ export class ServiceController {
 
   static async create(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = req.body.companyId || req.companyId;
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) {
         return res.status(400).json({ status: 'error', message: 'companyId is required' });
       }
@@ -42,7 +43,7 @@ export class ServiceController {
 
   static async update(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = req.body.companyId || req.companyId;
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) {
         return res.status(400).json({ status: 'error', message: 'companyId is required' });
       }
@@ -55,7 +56,7 @@ export class ServiceController {
 
   static async delete(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = (req.query.companyId as string) || req.companyId;
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) {
         return res.status(400).json({ status: 'error', message: 'companyId is required' });
       }

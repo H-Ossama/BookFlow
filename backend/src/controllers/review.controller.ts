@@ -1,10 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { ReviewService } from '../services/review.service';
+import { resolveTenantCompanyId } from '../utils/tenant';
 
 export class ReviewController {
   static async getAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = resolveCompanyId(req);
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId is required' });
       const data = await ReviewService.list(companyId);
       res.json({ status: 'success', data });
@@ -21,8 +22,4 @@ export class ReviewController {
       next(error);
     }
   }
-}
-
-function resolveCompanyId(req: Request): string | undefined {
-  return (req.query.companyId as string) || req.body.companyId || req.companyId || undefined;
 }

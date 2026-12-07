@@ -1,14 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { ReportService } from '../services/report.service';
-
-function resolveCompanyId(req: Request): string | undefined {
-  return (req.query.companyId as string) || req.body.companyId || req.companyId || undefined;
-}
+import { resolveTenantCompanyId } from '../utils/tenant';
 
 export class ReportController {
   static async bookingsCSV(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = resolveCompanyId(req);
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId is required' });
       const csv = await ReportService.getBookingsCSV(companyId, req.query.dateFrom as string, req.query.dateTo as string);
       res.setHeader('Content-Type', 'text/csv');
@@ -19,7 +16,7 @@ export class ReportController {
 
   static async bookingsExcel(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = resolveCompanyId(req);
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId is required' });
       const buf = await ReportService.getBookingsExcel(companyId, req.query.dateFrom as string, req.query.dateTo as string);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -30,7 +27,7 @@ export class ReportController {
 
   static async bookingsPDF(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = resolveCompanyId(req);
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId is required' });
       const buf = await ReportService.getBookingsPDF(companyId, req.query.dateFrom as string, req.query.dateTo as string);
       res.setHeader('Content-Type', 'application/pdf');
@@ -41,7 +38,7 @@ export class ReportController {
 
   static async revenueCSV(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = resolveCompanyId(req);
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId is required' });
       const csv = await ReportService.getRevenueCSV(companyId, req.query.dateFrom as string, req.query.dateTo as string);
       res.setHeader('Content-Type', 'text/csv');
@@ -52,7 +49,7 @@ export class ReportController {
 
   static async revenuePDF(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = resolveCompanyId(req);
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId is required' });
       const buf = await ReportService.getRevenuePDF(companyId, req.query.dateFrom as string, req.query.dateTo as string);
       res.setHeader('Content-Type', 'application/pdf');
@@ -63,7 +60,7 @@ export class ReportController {
 
   static async customersCSV(req: Request, res: Response, next: NextFunction) {
     try {
-      const companyId = resolveCompanyId(req);
+      const companyId = resolveTenantCompanyId(req);
       if (!companyId) return res.status(400).json({ status: 'error', message: 'companyId is required' });
       const csv = await ReportService.getCustomersCSV(companyId, req.query.dateFrom as string, req.query.dateTo as string);
       res.setHeader('Content-Type', 'text/csv');
