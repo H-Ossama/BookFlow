@@ -4,7 +4,7 @@ import { adminApi } from '../../api/admin.api';
 import type { Company } from '../../types/company.types';
 import type { CompanyRevenue, RevenueByService } from '../../api/admin.api';
 import toast from 'react-hot-toast';
-import { Building2, DollarSign, TrendingUp, Calendar, Receipt, Percent, Hash } from 'lucide-react';
+import { Building2, DollarSign, TrendingUp, Calendar, Receipt, Hash } from 'lucide-react';
 
 export function AdminRevenueManagement() {
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -28,7 +28,6 @@ export function AdminRevenueManagement() {
   }, [selectedCompanyId]);
 
   const maxRevenue = revenue ? Math.max(...revenue.revenueByService.map((s) => s.totalRevenue), 1) : 1;
-  const selectedCompany = companies.find((c) => c.id === selectedCompanyId);
 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8">

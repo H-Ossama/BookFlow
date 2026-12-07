@@ -7,13 +7,13 @@ import { BuilderCanvas } from '../../components/website-builder/BuilderCanvas';
 import { EditorPanel } from '../../components/website-builder/EditorPanel';
 import { SectionLibrary } from '../../components/website-builder/SectionLibrary';
 import { ThemePanel } from '../../components/website-builder/ThemePanel';
-import { Layout, Palette, Eye, Smartphone, Tablet, Monitor, Undo2, Redo2, Sparkles } from 'lucide-react';
+import { Layout, Palette, Smartphone, Tablet, Monitor, Sparkles } from 'lucide-react';
 import { PreviewFrame } from '../../components/website-builder/PreviewFrame';
 import toast from 'react-hot-toast';
 
 export function WebsiteBuilder() {
-  const { user, company } = useAuthContext();
-  const companyId = user?.companyId || company?.id || '';
+  const { user } = useAuthContext();
+  const companyId = user?.companyId || user?.company?.id || '';
 
   const [sections, setSections] = useState<WebsiteSection[]>([]);
   const [theme, setTheme] = useState<WebsiteTheme>({} as WebsiteTheme);
@@ -26,8 +26,6 @@ export function WebsiteBuilder() {
   const [layoutPickerFor, setLayoutPickerFor] = useState<string | null>(null);
   const [addAtIndex, setAddAtIndex] = useState<number | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-
-  const selectedSection = sections.find((s) => s.id === selectedId) || null;
 
   const load = useCallback(async () => {
     if (!companyId) return;

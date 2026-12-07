@@ -4,7 +4,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { companiesApi } from '../../api/companies.api';
 import type { Company } from '../../types/company.types';
 import toast from 'react-hot-toast';
-import { Building2, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 
 export function SettingsPage() {
   const { user } = useAuthContext();

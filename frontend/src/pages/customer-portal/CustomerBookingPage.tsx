@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useCustomerPortal } from '../../context/CustomerPortalContext';
-import { apiClient } from '../../api/client';
 import { bookingsApi } from '../../api/bookings.api';
 import { useAuthContext } from '../../context/AuthContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import type { TimeSlot } from '../../types/booking.types';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, Check, Clock, Scissors, User, Calendar, Sparkles, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Clock, Scissors, User, Calendar, ArrowRight } from 'lucide-react';
 
 interface Service { id: string; name: string; description?: string; duration: number; price: number; color?: string; }
 interface Employee { id: string; user: { id: string; firstName: string; lastName: string; }; bio?: string; specialties?: string[]; }
@@ -16,7 +15,6 @@ const STEPS = ['Service', 'Staff', 'Date & Time', 'Review'];
 export function CustomerBookingPage() {
   const { company } = useCustomerPortal();
   const { user } = useAuthContext();
-  const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [services, setServices] = useState<Service[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);

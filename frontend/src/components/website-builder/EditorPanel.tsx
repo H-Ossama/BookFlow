@@ -24,12 +24,6 @@ export function EditorPanel({ section, onClose, onUpdate }: EditorPanelProps) {
     onUpdate(section.id, { content: next });
   };
 
-  const setNested = (parent: string, key: string, value: any) => {
-    const arr = [...(content[parent] || [])];
-    arr[key] = { ...arr[key], [value.target || 'value']: value.value };
-    update(parent, arr);
-  };
-
   const addArrayItem = (key: string) => {
     const arr = [...(content[key] || [])];
     if (key === 'links') arr.push({ label: 'New Link', href: '/' });

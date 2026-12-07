@@ -239,12 +239,6 @@ export function SubscriptionsManagement() {
     FREE: '#7eb8da', BASIC: '#efc493', PREMIUM: '#86d6c8',
   };
 
-  const groupedFeatures = features.reduce<Record<string, Feature[]>>((acc, f) => {
-    if (!acc[f.category]) acc[f.category] = [];
-    acc[f.category].push(f);
-    return acc;
-  }, {});
-
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
       <div className="flex items-start justify-between">

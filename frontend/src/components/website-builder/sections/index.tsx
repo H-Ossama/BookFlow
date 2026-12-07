@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, ChevronRight, Star, Scissors, MapPin, Phone, Mail, ArrowRight, Check, Menu, X, Quote, Timer, Users, Shield, Sparkles } from 'lucide-react';
+import { CalendarDays, ChevronRight, Star, Scissors, MapPin, Phone, Mail, ArrowRight, Menu, X, Quote, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import type { WebsiteTheme } from '../../../types/website.types';
 

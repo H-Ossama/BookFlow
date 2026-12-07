@@ -7,13 +7,12 @@ import { servicesApi } from '../../api/services.api';
 import { employeesApi } from '../../api/employees.api';
 import { reviewsApi } from '../../api/reviews.api';
 import {
-  Calendar, DollarSign, TrendingUp, XCircle, Users, Scissors, Star, Clock,
-  Plus, ArrowUpRight, BarChart3, CheckCircle2, Activity, AlertCircle,
-  Zap, Percent
+  Calendar, DollarSign, TrendingUp, XCircle, Users, Scissors, Star,
+  Plus, ArrowUpRight, BarChart3, Percent
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  LineChart, Line, PieChart, Pie, Cell, AreaChart, Area
+  PieChart, Pie, Cell, AreaChart, Area
 } from 'recharts';
 import type { PieLabelRenderProps } from 'recharts';
 import type { Booking } from '../../types/booking.types';
@@ -30,7 +29,6 @@ const STATUS_COLORS: Record<string, string> = {
 function usePermissions() {
   const { user } = useAuthContext();
   return useMemo(() => {
-    const perms: string[] = [];
     if (!user) return { isAdmin: false, has: () => false };
     if (user.role === 'SUPER_ADMIN' || user.role === 'COMPANY_ADMIN') return { isAdmin: true, has: () => true };
     if (user.role === 'CUSTOMER') return { isAdmin: false, has: (p: string) => ['my-bookings', 'settings', 'notifications'].includes(p) };

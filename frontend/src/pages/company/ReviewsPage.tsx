@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthContext } from '../../context/AuthContext';
 import { reviewsApi, type Review } from '../../api/reviews.api';
-import { Star, MessageSquare, ThumbsUp, TrendingUp, CalendarDays, Quote } from 'lucide-react';
+import { Star, MessageSquare, ThumbsUp, TrendingUp, Quote } from 'lucide-react';
 
 export function ReviewsPage() {
   const { user } = useAuthContext();

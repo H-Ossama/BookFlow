@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi } from '../../api/admin.api';
 import {
-  Building2, Search, Plus, Power, AlertTriangle, Filter,
-  ArrowUpRight, Mail, Phone, MapPin, CalendarDays, Users, Scissors,
+  Building2, Search, Power, AlertTriangle,
+  Mail, Phone, MapPin, CalendarDays, Users,
   BookOpen, Star, Trash2, ChevronLeft, ChevronRight
 } from 'lucide-react';
 

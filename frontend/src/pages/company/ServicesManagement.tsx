@@ -3,7 +3,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { servicesApi } from '../../api/services.api';
 import type { Service } from '../../types/service.types';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, Trash2, X, Search, Clock, DollarSign, Circle, CheckCircle2, XCircle, Scissors } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Search, Clock, DollarSign, CheckCircle2, XCircle, Scissors } from 'lucide-react';
 
 interface ServiceForm {
   name: string;

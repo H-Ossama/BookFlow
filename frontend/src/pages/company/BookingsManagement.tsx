@@ -3,7 +3,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { bookingsApi } from '../../api/bookings.api';
 import type { Booking, BookingStatus } from '../../types/booking.types';
 import toast from 'react-hot-toast';
-import { Check, X, Clock, Scissors, User, Search, Calendar, List, ChevronLeft, ChevronRight, Phone, Mail, DollarSign, CalendarDays, AlertCircle, Filter } from 'lucide-react';
+import { Check, X, Clock, Scissors, User, Search, Calendar, List, ChevronLeft, ChevronRight, DollarSign, CalendarDays } from 'lucide-react';
 
 const STATUS_COLORS: Record<BookingStatus, string> = {
   PENDING: 'text-yellow-400 bg-yellow-400/10',

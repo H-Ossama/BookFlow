@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminApi } from '../../api/admin.api';
 import {
-  Plus, Pencil, Trash2, X, Tag, DollarSign, Calendar, Percent,
+  Plus, Pencil, Trash2, X, Tag, Percent,
   Check, ToggleLeft, ToggleRight
 } from 'lucide-react';
 

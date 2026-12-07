@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuthContext } from '../../context/AuthContext';
 import { couponsApi, type Coupon } from '../../api/coupons.api';
 import toast from 'react-hot-toast';
-import { Plus, X, Tag, Search, Percent, Calendar, Clock, CheckCircle2, XCircle, Zap, Users } from 'lucide-react';
+import { Plus, X, Tag, Search, Percent, Calendar, Clock, CheckCircle2, XCircle, Users } from 'lucide-react';
 
 export function CouponsManagement() {
   const { user } = useAuthContext();

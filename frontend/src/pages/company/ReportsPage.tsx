@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuthContext } from '../../context/AuthContext';
 import { reportsApi } from '../../api/reports.api';
 import toast from 'react-hot-toast';
-import { FileText, FileSpreadsheet, FileDown, Download, CalendarDays, BarChart3, TrendingUp, Users, DollarSign } from 'lucide-react';
+import { FileText, FileSpreadsheet, FileDown, Download, CalendarDays, BarChart3, Users, DollarSign } from 'lucide-react';
 
 export function ReportsPage() {
   const { user } = useAuthContext();

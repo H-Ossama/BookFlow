@@ -3,7 +3,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { subscriptionApi } from '../../api/subscription.api';
 import type { CurrentPlan } from '../../types/subscription.types';
 import toast from 'react-hot-toast';
-import { Check, Crown, Star, Zap, TrendingUp } from 'lucide-react';
+import { Check, Crown, Star, Zap } from 'lucide-react';
 
 const PLANS_META = [
   { id: 'FREE', name: 'Free', icon: Zap, color: '#aaa9a5', price: 0, desc: 'For small teams getting started' },
